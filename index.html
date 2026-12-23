@@ -146,17 +146,11 @@
       <div class="sel-row" id="practiceSubtabs">
         <button data-sub="star" class="btn btn-primary sub-btn">Твои 5 историй</button>
         <button data-sub="design" class="btn sub-btn">System Design (4)</button>
-        <button data-sub="cases" class="btn sub-btn">Разбор ситуаций (4)</button>
+        <button data-sub="cases" class="btn sub-btn">7 вопросов спарринга</button>
       </div>
       <div id="sub-star" class="sub-panel stack"><div id="starList" class="stack"></div></div>
-      <div id="sub-design" class="sub-panel hidden stack">
-        <div id="designSelector" class="sel-row"></div>
-        <div id="designContent" class="box stack"></div>
-      </div>
-      <div id="sub-cases" class="sub-panel hidden stack">
-        <div id="caseSelector" class="sel-row"></div>
-        <div id="caseContent" class="box stack"></div>
-      </div>
+      <div id="sub-design" class="sub-panel hidden stack"><div id="designContent" class="stack"></div></div>
+      <div id="sub-cases" class="sub-panel hidden stack"><div id="caseContent" class="stack"></div></div>
     </section>
 
     <section id="tab-code" class="tab-panel hidden stack">
@@ -308,30 +302,13 @@
     ];
 
     const CASES = [
-      {
-        id: 'timeout503', name: 'Кейс 1: Бот завис или молчит на сервере',
-        ask: 'Локально бот работал отлично, а на сервере иногда молчит или падает. Как будешь разбираться?',
-        say: 'Сначала открою логи сервера и посмотрю, на каком шаге и с каким кодом падает запрос. Обычно причина в таймауте, тяжёлом входе или временном сбое провайдера (429/503). Лечу системно: ставлю разумный таймаут, 1–2 повтора с паузой и переключение на резервную модель.',
-        why: 'Спокойный инженерный подход: сначала логи, потом конкретное исправление.'
-      },
-      {
-        id: 'security', name: 'Кейс 2: Защита от взлома и Prompt Injection',
-        ask: 'В бота может написать любой человек. Как защитишь от подделки данных и попыток сломать промпт?',
-        say: 'Три базовых слоя. Студента определяем только по подписанному секретным ключом токену, а не по открытому номеру из браузера. Входящие вебхуки проверяем по секретному заголовку. От Prompt Injection защищаемся через Guardrails: фильтр на входе, изоляция текста студента тегами, минимум прав у бота и проверка ответа перед отправкой.',
-        why: 'Коротко закрывает авторизацию, вебхуки и Prompt Injection / Guardrails.'
-      },
-      {
-        id: 'ragfail', name: 'Кейс 3: Бот не находит номера приказов и фантазирует',
-        ask: 'Бот не находит «Приказ №709н» и придумывает детали от себя. Как починишь?',
-        say: 'Это две разные проблемы. Точные номера не ищутся из-за чисто векторного поиска — подключаю гибридный поиск (смысл плюс точные слова) и пересортировку. А фантазии убираю низкой температурой, порогом схожести и жёстким правилом переводить на куратора, если ответа нет в базе. После правки прогоняю контрольный список вопросов.',
-        why: 'Чёткое разделение «починить поиск» и «починить генерацию».'
-      },
-      {
-        id: 'unify', name: 'Кейс 4: Унификация пользователей и дубли',
-        ask: 'Студент купил курс в GetCourse, зашёл в Telegram-бота, а вебхук прилетел дважды. Как не получить дубли?',
-        say: 'В базе стоит правило уникальности на внешний идентификатор, поэтому повторный вебхук просто обновит запись. А переход из личного кабинета GetCourse в Telegram идёт по одноразовой ссылке-коду — бот сразу связывает оба канала в один профиль студента, чтобы доступы и история были общими.',
-        why: 'Закрывает одновременно и защиту от дублей, и унификацию пользователей между GetCourse и Telegram.'
-      }
+      { id: 'sp1', name: 'Спарринг 1: Архитектура на 15+ курсов без отдельного бота', ask: 'Как устроить помощника на много курсов, чтобы быстро запускать новые?', say: 'Поднимаю один общий сервер на FastAPI и одну базу PostgreSQL с плагином pgvector для поиска по смыслу. У каждого курса свой уникальный айди, своя инструкция и свои материалы, поэтому поиск идёт строго внутри курса студента, а новый курс добавляется обычной загрузкой файлов без правки кода. Плюс сразу учитываю 152-ФЗ и для экономии простые вопросы отправляю на дешёвую модель, а сложные — на сильную.', why: 'Закрывает масштабирование, pgvector, 152-ФЗ и экономию бюджета.' },
+      { id: 'sp2', name: 'Спарринг 2: Унификация GetCourse + Telegram, дубли и подмена ID', ask: 'Как не получить дубли студентов, связать GetCourse и Telegram и защититься от подмены ID?', say: 'В базе держим единую таблицу студентов с правилом уникальности на внешний идентификатор — повторный вебхук просто обновит запись и не создаст дубль. Чтобы объединить GetCourse и Telegram, студент переходит в бота по одноразовой ссылке из личного кабинета, и оба канала привязываются к одному профилю. А в браузере простому номеру не верим — сервер принимает только подписанный секретным ключом токен со сроком жизни.', why: 'Секретный ключ лежит только на сервере, в браузер идёт подписанный токен.' },
+      { id: 'sp3', name: 'Спарринг 3: Галлюцинации, «Приказ №709н» и обновление 3-й лекции', ask: 'Как убрать выдумки и диагнозы, находить точные номера приказов и обновлять лекции без перезапуска?', say: 'От выдумок и диагнозов защищаюсь низкой температурой (0.1–0.2), жёсткими запретами в инструкции и порогом схожести поиска — если ответа в лекциях нет, бот честно переводит на куратора. Чтобы находились точные номера вроде приказа 709н, делаю гибридный поиск: смысл плюс точные слова. А при обновлении лекции сервер за одну операцию удаляет старые абзацы этого файла и записывает новые, без перезапуска.', why: 'Разделяет три части: генерация, гибридный поиск и каскадное обновление лекции.' },
+      { id: 'sp4', name: 'Спарринг 4: 152-ФЗ, YandexGPT/GigaChat и локальные модели', ask: 'Что предложишь по 152-ФЗ и был ли реальный опыт с локальными моделями и вебхуками?', say: 'База и сервер физически стоят в России, плюс фиксируем согласие студента. Если остаёмся на зарубежном API — предварительно на российском сервере вырезаем ФИО, телефон и почту. Если юристы запрещают любые зарубежные модели — подключаем российские YandexGPT или GigaChat либо локальную открытую модель на сервере школы. У меня уже есть живой опыт: утилита с локальной моделью через llama.cpp без облака и рабочий Telegram-бот 24/7 через вебхуки с базой знаний и защитой от инъекций.', why: 'Прямо показывает твой реальный опыт, а не просто теорию.' },
+      { id: 'sp5', name: 'Спарринг 5: PDF на 80 страниц, 300 студентов и сбои 429/503', ask: 'Что будет при загрузке большого PDF, наплыве 300 студентов и ошибках API 429/503?', say: 'Большие PDF выношу в фоновую очередь через Redis и воркер, чтобы сервер сразу возвращал статус и не падал по таймауту. При наплыве студентов спасают кэш частых вопросов, дневной лимит на студента в Redis и передача в модель только последних 6–8 сообщений. А от сбоев API 429 и 503 ставлю жёсткий таймаут, пару коротких повторов и автоматический переход на резервную модель.', why: 'Три якоря: очередь Redis на PDF, кэш + лимит на пик, таймаут + резерв на сбои.' },
+      { id: 'sp6', name: 'Спарринг 6: Первая неделя на прототипе и проверка качества (Evals)', ask: 'С чего начнёшь на сыром прототипе и как проверять качество ответов не на глаз?', say: 'Сначала подниму код локально, проверю таблицы базы, изоляцию курсов и ключи, и короткими шагами закрою критичные дыры. Для качества соберу с методистом контрольный список из 30–50 реальных вопросов с правильными ответами, буду прогонять его скриптом после каждой правки, плюс добавлю в чат кнопки «Помогло / Не помогло» и раз в неделю буду разбирать плохие ответы по логам.', why: 'Показывает системный подход к доработке чужого кода и объективной проверке.' },
+      { id: 'sp7', name: 'Спарринг 7: Python после фронтенда, совмещение и вопросы Руслану', ask: 'Справишься ли с Python в одиночку, как с совмещением и какие есть вопросы?', say: 'Да, базовые вещи Python-бэкенда (FastAPI, PostgreSQL, Docker, автотесты) я уже собирал в своём живом сервисе DocFlow, а опыт во фронтенде здесь плюс — сам закрою и виджет в GetCourse, и админку. На текущей удалёнке свободный график без постоянных созвонов, стабильно выделяю 6–8 часов в день. Если задача неоднозначная — приношу 2–3 понятных варианта с плюсами и минусами на согласование.', why: 'В конце задай 3 вопроса: этап/прототип, цель на 1-й месяц, какая модель по 152-ФЗ и кто поможет с контрольными вопросами.' }
     ];
 
     function safeLoad() { try { return JSON.parse(localStorage.getItem('mcmfo_trainer_v4') || '[]'); } catch { return []; } }
@@ -461,21 +438,13 @@
     document.getElementById('quizRestart').addEventListener('click', () => { quizIdx = 0; quizScore = 0; renderQuiz(); });
 
     function renderDesign() {
-      const sel = document.getElementById('designSelector');
-      sel.innerHTML = '';
-      DESIGNS.forEach(d => {
-        const b = document.createElement('button');
-        b.className = 'btn' + (d.id === activeDesign ? ' btn-primary' : '');
-        b.textContent = d.name;
-        b.addEventListener('click', () => { activeDesign = d.id; renderDesign(); });
-        sel.appendChild(b);
-      });
-      const cur = DESIGNS.find(d => d.id === activeDesign);
-      document.getElementById('designContent').innerHTML = `
-        <div><div class="label-blue">Если спросят на собесе:</div><div style="font-size:15px;font-weight:600">«${cur.ask}»</div></div>
-        <div class="inner"><div class="label-ok">Готовый ответ вслух:</div>«${cur.say}»</div>
-        <div class="muted"><b style="color:var(--fg)">Пояснение для тебя:</b> ${cur.why}</div>
-      `;
+      document.getElementById('designContent').innerHTML = DESIGNS.map(cur => `
+        <div id="design-${cur.id}" class="box stack">
+          <div><div class="label-blue">${esc(cur.name)}</div><div style="font-size:15px;font-weight:600">«${esc(cur.ask)}»</div></div>
+          <div class="inner"><div class="label-ok">Готовый ответ вслух:</div>«${esc(cur.say)}»</div>
+          <div class="muted"><b style="color:var(--fg)">Пояснение для тебя:</b> ${esc(cur.why)}</div>
+        </div>
+      `).join('');
     }
 
     function renderStars() {
@@ -489,21 +458,13 @@
     }
 
     function renderCases() {
-      const sel = document.getElementById('caseSelector');
-      sel.innerHTML = '';
-      CASES.forEach(c => {
-        const b = document.createElement('button');
-        b.className = 'btn' + (c.id === activeCase ? ' btn-primary' : '');
-        b.textContent = c.name;
-        b.addEventListener('click', () => { activeCase = c.id; renderCases(); });
-        sel.appendChild(b);
-      });
-      const cur = CASES.find(c => c.id === activeCase);
-      document.getElementById('caseContent').innerHTML = `
-        <div><div class="label-blue">Ситуация на собесе:</div><div style="font-size:15px;font-weight:600">«${cur.ask}»</div></div>
-        <div class="inner"><div class="label-ok">Готовый ответ вслух:</div>«${cur.say}»</div>
-        <div class="muted"><b style="color:var(--fg)">Пояснение для тебя:</b> ${cur.why}</div>
-      `;
+      document.getElementById('caseContent').innerHTML = CASES.map(cur => `
+        <div id="case-${cur.id}" class="box stack">
+          <div><div class="label-blue">${esc(cur.name)}</div><div style="font-size:15px;font-weight:600">«${esc(cur.ask)}»</div></div>
+          <div class="inner"><div class="label-ok">Готовый ответ вслух:</div>«${esc(cur.say)}»</div>
+          <div class="muted"><b style="color:var(--fg)">Пояснение для тебя:</b> ${esc(cur.why)}</div>
+        </div>
+      `).join('');
     }
 
     const searchInput = document.getElementById('globalSearch');
@@ -521,9 +482,9 @@
       TERMS.forEach(t => { if (`${t.title} ${t.simple} ${t.ask} ${t.pro}`.toLowerCase().includes(ql)) hits.push({ badge: 'Карточка', title: t.title, text: t.pro, tab: 'cards', elId: 'card-' + t.id }); });
       MCMFO_QA.forEach((m, i) => { if (`${m.q} ${m.a}`.toLowerCase().includes(ql)) hits.push({ badge: 'Финал МЦМФО', title: m.q, text: m.a, tab: 'mcmfo', elId: 'mcmfo-' + i }); });
       QUIZ.forEach((qz, i) => { if (`${qz.q} ${qz.opts.join(' ')} ${qz.exp}`.toLowerCase().includes(ql)) hits.push({ badge: `Викторина #${i + 1}`, title: qz.q, text: qz.exp, tab: 'quiz', quizIndex: i }); });
-      DESIGNS.forEach(d => { if (`${d.name} ${d.ask} ${d.say} ${d.why}`.toLowerCase().includes(ql)) hits.push({ badge: 'System Design', title: d.name, text: d.say, tab: 'practice', sub: 'design', designId: d.id }); });
+      DESIGNS.forEach(d => { if (`${d.name} ${d.ask} ${d.say} ${d.why}`.toLowerCase().includes(ql)) hits.push({ badge: 'System Design', title: d.name, text: d.say, tab: 'practice', sub: 'design', elId: 'design-' + d.id }); });
       STARS.forEach((s, i) => { if (`${s.project} ${s.q} ${s.say} ${s.why}`.toLowerCase().includes(ql)) hits.push({ badge: 'История', title: s.project, text: s.say, tab: 'practice', sub: 'star', elId: 'star-' + i }); });
-      CASES.forEach(c => { if (`${c.name} ${c.ask} ${c.say} ${c.why}`.toLowerCase().includes(ql)) hits.push({ badge: 'Кейс', title: c.name, text: c.say, tab: 'practice', sub: 'cases', caseId: c.id }); });
+      CASES.forEach(c => { if (`${c.name} ${c.ask} ${c.say} ${c.why}`.toLowerCase().includes(ql)) hits.push({ badge: 'Кейс', title: c.name, text: c.say, tab: 'practice', sub: 'cases', elId: 'case-' + c.id }); });
       SQL_GLOSSARY.forEach((g) => { if (`${g.k} ${g.v}`.toLowerCase().includes(ql)) hits.push({ badge: 'SQL', title: g.k, text: g.v, tab: 'code' }); });
       CODE_BLOCKS.forEach((cb, i) => { if (`${cb.title} ${cb.simple} ${cb.say}`.toLowerCase().includes(ql)) hits.push({ badge: 'Код', title: cb.title, text: cb.say || cb.simple, tab: 'code', elId: 'code-' + i }); });
       SCENARIO_GROUPS.forEach((g, gi) => { g.items.forEach(it => { if (`${it.q} ${it.a}`.toLowerCase().includes(ql)) hits.push({ badge: 'Сценарий #' + it.n, title: it.q, text: it.a, tab: 's100', s100Idx: gi, elId: 'sc-' + it.n }); }); });
