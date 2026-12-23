@@ -73,7 +73,7 @@
     .opt.dim { opacity: .5; }
     details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
     summary { font-size: 14px; font-weight: 600; cursor: pointer; }
-    .results { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .results { max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
     mark.hl { background: rgba(59,130,246,.35); color: inherit; padding: 0 2px; border-radius: 3px; }
     .sel-row { display: flex; flex-wrap: wrap; gap: 8px; }
     @media (min-width: 640px) { body { padding: 20px; } }
@@ -492,7 +492,7 @@
       resultsBox.classList.remove('hidden');
       if (!hits.length) { resultsBox.innerHTML = `<div class="muted">Ничего не найдено по запросу «${esc(q)}».</div>`; return; }
       resultsBox.innerHTML = `<div class="muted">Найдено: ${hits.length} (нажми, чтобы открыть)</div>` +
-        hits.slice(0, 15).map((h, idx) => `
+        hits.slice(0, 50).map((h, idx) => `
           <div data-hit="${idx}" class="inner search-hit" style="cursor:pointer">
             <div style="margin-bottom:4px"><span class="tag" style="color:var(--primary)">${h.badge}</span> <b style="font-size:13px">${hl(h.title, q)}</b></div>
             <div class="muted">${hl(h.text, q)}</div>
